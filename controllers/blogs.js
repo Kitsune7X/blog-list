@@ -9,13 +9,24 @@ import { userExtractor } from '../utils/middleware.js';
 // https://expressjs.com/en/guide/routing.html
 const blogRouter = express.Router();
 
-// ---------- Time log middleware that is specific to this router ----------
+// Middleware that is specific to this route :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+// ---------- Time log ----------
 const timeLog = (req, res, next) => {
   logger.info('Time: ', new Date().toString());
   next();
 };
 
 blogRouter.use(timeLog);
+
+// ---------- User check  ----------
+const requireUser = (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: 'User not found' });
+
+  next();
+};
+
+// Route handling :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
 // ---------- Get all blogs ----------
 blogRouter.get('/', async (req, res) => {
@@ -29,12 +40,10 @@ blogRouter.get('/', async (req, res) => {
 });
 
 // ---------- Add new blog ----------
-blogRouter.post('/', userExtractor, async (req, res) => {
+blogRouter.post('/', userExtractor, requireUser, async (req, res) => {
   const body = req.body;
 
   const user = req.user;
-
-  if (!user) return res.status(401).json({ error: 'User not found' });
 
   const blog = new Blog({
     title: body.title,
@@ -56,6 +65,7 @@ blogRouter.get('/:id', async (req, res) => {
   const id = req.params.id;
 
   const blog = await Blog.findById(id);
+  console.log(blog);
 
   if (!blog) {
     res.status(404).json({ error: 'Non exist blog' });
@@ -63,11 +73,10 @@ blogRouter.get('/:id', async (req, res) => {
 });
 
 // ---------- Delete a single blog ----------
-blogRouter.delete('/:id', userExtractor, async (req, res) => {
+blogRouter.delete('/:id', userExtractor, requireUser, async (req, res) => {
   const id = req.params.id;
 
   const user = req.user;
-  if (!user) return res.status(401).json({ error: 'User not found' });
 
   const blogToDelete = await Blog.findById(id);
 
@@ -87,17 +96,38 @@ blogRouter.delete('/:id', userExtractor, async (req, res) => {
 });
 
 // ---------- Update a single blog ----------
-blogRouter.put('/:id', async (req, res) => {
+blogRouter.put('/:id', userExtractor, requireUser, async (req, res) => {
   const id = req.params.id;
 
-  const updatedBlog = await Blog.findByIdAndUpdate(id, req.body, {
-    new: true,
-    runValidators: true,
-  });
+  const user = req.user;
 
-  if (!updatedBlog) return res.status(400).end();
+  const blogToUpdate = await Blog.findById(id);
 
-  res.status(200).json(updatedBlog);
+  if (!blogToUpdate) return res.status(400).end();
+
+  if (blogToUpdate.user.toString() === user._id.toString()) {
+    const updatedBlog = await Blog.findByIdAndUpdate(
+      blogToUpdate._id,
+      req.body,
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
+
+    console.log('Update succeeded');
+    console.log(updatedBlog);
+
+    return res.status(200).json(updatedBlog);
+  }
+
+  return res.status(400).end();
+  // const updatedBlog = await Blog.findByIdAndUpdate(id, req.body, {
+  //   new: true,
+  //   runValidators: true,
+  // });
+
+  // if (!updatedBlog) return res.status(400).end();
 });
 
 export default blogRouter;

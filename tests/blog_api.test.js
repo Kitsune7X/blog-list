@@ -341,12 +341,23 @@ describe('When there are initially some blogs saved', () => {
   describe('Update a blog', () => {
     // ---------- Test for update when id is valid ----------
     test('When the id and content is valid, update the blog', async () => {
+      const users = await blogHelper.userInDb();
+      const userToTest = users[0];
+
+      const dataForToken = {
+        username: userToTest.username,
+        id: userToTest.id,
+      };
+
+      const token = jwt.sign(dataForToken, process.env.SECRET);
+
       const blogsAtStart = await blogHelper.blogsInDb();
       const blogToUpdate = blogsAtStart[0];
       const updateLikes = { likes: 100 };
 
       const updatedBlog = await api
         .put(`/api/blogs/${blogToUpdate.id}`)
+        .set('Authorization', `Bearer ${token}`)
         .send(updateLikes)
         .expect(200)
         .expect('Content-Type', /application\/json/);
