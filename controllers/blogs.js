@@ -54,6 +54,15 @@ blogRouter.post('/', userExtractor, requireUser, async (req, res) => {
   });
 
   const savedBlog = await blog.save();
+  // console.log(savedBlog);
+
+  await savedBlog.populate('user', {
+    username: 1,
+    name: 1,
+    id: 1,
+  });
+  console.log(savedBlog);
+
   user.blogs = [...user.blogs, savedBlog._id];
   await user.save();
 
@@ -83,13 +92,14 @@ blogRouter.delete('/:id', userExtractor, requireUser, async (req, res) => {
   if (!blogToDelete) return res.status(400).end();
 
   if (blogToDelete.user.toString() === user._id.toString()) {
-    await Blog.findByIdAndDelete(id);
+    const deletedBlog = await Blog.findByIdAndDelete(id);
+
     user.blogs = user.blogs.filter(
       (blog) => blog.toString() !== blogToDelete._id.toString(),
     );
 
     await user.save();
-    return res.status(204).end();
+    return res.status(200).json(deletedBlog);
   }
 
   return res.status(400).end();
@@ -115,19 +125,13 @@ blogRouter.put('/:id', userExtractor, requireUser, async (req, res) => {
       },
     );
 
-    console.log('Update succeeded');
+    // console.log('Update succeeded');
     console.log(updatedBlog);
 
     return res.status(200).json(updatedBlog);
   }
 
   return res.status(400).end();
-  // const updatedBlog = await Blog.findByIdAndUpdate(id, req.body, {
-  //   new: true,
-  //   runValidators: true,
-  // });
-
-  // if (!updatedBlog) return res.status(400).end();
 });
 
 export default blogRouter;
