@@ -60,7 +60,7 @@ app.use('/api/users', userRouter);
 
 // Reset database for testing route
 if (process.env.NODE_ENV === 'test') {
-  app.use('/api/reset', testingRouter);
+  app.use('/api/testing', testingRouter);
 }
 
 // ---------- Handle invalid address ----------
