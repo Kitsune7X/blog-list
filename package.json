@@ -19,6 +19,7 @@
     "dev": "cross-env NODE_ENV=development node --watch --inspect index.js",
     "test": "cross-env NODE_ENV=test node --test",
     "test-only": "cross-env NODE_ENV=test node --test --test-only",
+    "start:test": "cross-env NODE_ENV=test node --watch index.js",
     "lint": "eslint ."
   },
   "dependencies": {

@@ -61,7 +61,7 @@ blogRouter.post('/', userExtractor, requireUser, async (req, res) => {
     name: 1,
     id: 1,
   });
-  console.log(savedBlog);
+  console.log(savedBlog.toJSON());
 
   user.blogs = [...user.blogs, savedBlog._id];
   await user.save();
