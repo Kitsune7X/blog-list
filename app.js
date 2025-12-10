@@ -2,6 +2,7 @@ import express from 'express';
 import blogRouter from './controllers/blogs.js';
 import userRouter from './controllers/users.js';
 import loginRouter from './controllers/login.js';
+import testingRouter from './controllers/testing.js';
 import config from './utils/config.js';
 import logger from './utils/logger.js';
 import mongoose from 'mongoose';
@@ -56,6 +57,11 @@ app.use('/api/login', loginRouter);
 
 // ---------- Pass request to '/api/users' to user router ----------
 app.use('/api/users', userRouter);
+
+// Reset database for testing route
+if (process.env.NODE_ENV === 'test') {
+  app.use('/api/reset', testingRouter);
+}
 
 // ---------- Handle invalid address ----------
 app.use(unknownEndpoint);
