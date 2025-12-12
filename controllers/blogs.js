@@ -39,51 +39,51 @@ blogRouter.get('/', async (req, res) => {
   res.json(blogs);
 });
 
-// // ---------- Add new blog ----------
-// blogRouter.post('/', userExtractor, requireUser, async (req, res) => {
-//   const body = req.body;
-
-//   const user = req.user;
-
-//   const blog = new Blog({
-//     title: body.title,
-//     author: body.author,
-//     url: body.url,
-//     likes: body.likes || 0,
-//     user: user._id,
-//   });
-
-//   const savedBlog = await blog.save();
-//   // console.log(savedBlog);
-
-//   await savedBlog.populate('user', {
-//     username: 1,
-//     name: 1,
-//     id: 1,
-//   });
-//   console.log(savedBlog.toJSON());
-
-//   user.blogs = [...user.blogs, savedBlog._id];
-//   await user.save();
-
-//   res.status(201).json(savedBlog);
-// });
-
-// Create new blogs for test
-blogRouter.post('/', async (req, res) => {
+// ---------- Add new blog ----------
+blogRouter.post('/', userExtractor, requireUser, async (req, res) => {
   const body = req.body;
+
+  const user = req.user;
 
   const blog = new Blog({
     title: body.title,
     author: body.author,
     url: body.url,
     likes: body.likes || 0,
+    user: user._id,
   });
 
   const savedBlog = await blog.save();
+  // console.log(savedBlog);
+
+  await savedBlog.populate('user', {
+    username: 1,
+    name: 1,
+    id: 1,
+  });
+  console.log(savedBlog.toJSON());
+
+  user.blogs = [...user.blogs, savedBlog._id];
+  await user.save();
 
   res.status(201).json(savedBlog);
 });
+
+// Create new blogs for test
+// blogRouter.post('/', async (req, res) => {
+//   const body = req.body;
+
+//   const blog = new Blog({
+//     title: body.title,
+//     author: body.author,
+//     url: body.url,
+//     likes: body.likes || 0,
+//   });
+
+//   const savedBlog = await blog.save();
+
+//   res.status(201).json(savedBlog);
+// });
 
 // ---------- View single blog ----------
 blogRouter.get('/:id', async (req, res) => {

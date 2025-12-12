@@ -52,3 +52,14 @@ Content-Type: application/json
   "url": "https://wwe.com/articles/jeff-hardy-art-in-motion",
   "likes": 22  
 }
+
+###
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "Cena: From Prototype to Icon",
+  "author": "John Cena",
+  "url": "https://wwe.com/articles/cena-icon",
+  "likes": 7  
+}
